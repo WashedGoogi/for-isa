@@ -22,7 +22,7 @@ box-shadow:0 0 50px 14px rgba(255,246,214,.16),0 0 160px 60px rgba(170,195,255,.
 #ground{position:fixed;left:0;bottom:0;width:100%;height:32vh;z-index:1;pointer-events:none}
 
 /* stage: everything inside is in design pixels and scaled by --k */
-#stage{position:fixed;left:50%;top:47%;width:0;height:0;z-index:3;transform:scale(var(--k));transition:transform 1.5s cubic-bezier(.65,0,.25,1)}
+#stage{position:fixed;left:50%;top:47%;width:0;height:0;z-index:3;transform:scale(var(--k));transition:transform 1.2s cubic-bezier(.3,.7,.25,1)}
 #float{position:absolute;perspective:1700px;animation:float 6s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-9px)}}
 
@@ -57,9 +57,10 @@ box-shadow:0 0 50px 14px rgba(255,246,214,.16),0 0 160px 60px rgba(170,195,255,.
 #bp{position:absolute;z-index:2;left:-150px;top:-210px;width:300px;height:420px;transform-style:preserve-3d;transform:translateY(4px) rotate(-90deg) scale(.74);transition:transform 1.3s cubic-bezier(.6,0,.25,1)}
 .out #bp{transform:translateY(-175px) rotate(-90deg) scale(.74)}
 .free #bp{z-index:6;transform:none;transition-duration:1.6s}
-.open #bp{transform:translateX(150px)}
+.open #bp{transform:translateX(150px);transition:transform 1.2s cubic-bezier(.3,.7,.25,1)}
+#bp,.cover,.lay{will-change:transform}
 #book{position:absolute;inset:0;transform-style:preserve-3d;cursor:pointer}
-.cover{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.6,0,.2,1)}
+.cover{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.3,.6,.25,1)}
 .open .cover{transform:rotateY(-180deg)}
 .face{position:absolute;inset:0;border-radius:4px 10px 10px 4px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
 .front{background:radial-gradient(120% 80% at 30% 20%,#b02a3c,#8f1d2c 45%,#5d0f1c);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.06)}
@@ -148,9 +149,10 @@ box-shadow:0 0 50px 14px rgba(255,246,214,.16),0 0 160px 60px rgba(170,195,255,.
 #final p{margin:6px 0 14px;font:italic 500 18px/1.3 "Cormorant Garamond",serif;opacity:.85}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn.ghost{background:rgba(6,14,30,.55)}
-.fin #stage,.fin #title{opacity:0;pointer-events:none;transition:opacity 1.4s}
+.fin #stage,.fin #title{opacity:0;pointer-events:none;visibility:hidden;transition:opacity 1.4s,visibility 0s 1.4s}
+.fin #float{animation:none}
 /* album */
-#album{position:fixed;inset:0;z-index:7;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(130% 70% at 50% 0%,rgba(122,22,38,.94),rgba(34,6,13,.97) 75%);opacity:0;pointer-events:none;transition:opacity 1.2s}
+#album{position:fixed;inset:0;z-index:7;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(130% 70% at 50% 0%,rgba(122,22,38,.94),rgba(34,6,13,.97) 75%);opacity:0;pointer-events:none;transition:opacity .45s ease-out;will-change:opacity}
 #album.on{opacity:1;pointer-events:auto}
 .ahead{position:relative;text-align:center;padding:clamp(44px,9vh,90px) 16px 8px}
 .ahead h2{margin:0;font:400 clamp(46px,8vw,76px)/1.05 "Pinyon Script",cursive;color:var(--gold);text-shadow:0 0 26px rgba(232,199,126,.35)}
@@ -158,7 +160,7 @@ box-shadow:0 0 50px 14px rgba(255,246,214,.16),0 0 160px 60px rgba(170,195,255,.
 .grid{columns:2;column-gap:16px;max-width:1180px;margin:0 auto;padding:26px max(16px,4vw) 30px}
 @media(min-width:700px){.grid{columns:3;column-gap:30px}}
 @media(min-width:1150px){.grid{columns:4}}
-.pol{break-inside:avoid;display:block;width:100%;margin:0 0 26px;background:#fbf8f1;padding:9px 9px 0;border:0;font:inherit;box-shadow:0 16px 30px -12px rgba(0,0,0,.75);transform:rotate(var(--r));cursor:zoom-in;position:relative;opacity:0;translate:0 -50px;transition:opacity .7s,translate 1s cubic-bezier(.2,1.35,.4,1),transform .35s}
+.pol{break-inside:avoid;display:block;width:100%;margin:0 0 26px;background:#fbf8f1;padding:9px 9px 0;border:0;font:inherit;box-shadow:0 16px 30px -12px rgba(0,0,0,.75);transform:rotate(var(--r));cursor:zoom-in;position:relative;opacity:0;translate:0 -50px;transition:opacity .45s,translate .75s cubic-bezier(.2,1.35,.4,1),transform .35s}
 #album.on .pol{opacity:1;translate:0 0;transition-delay:var(--d),var(--d),0s}
 .pol:hover,.pol:focus-visible{transform:rotate(0) scale(1.04);z-index:2;outline:none}
 .pol img{display:block;width:100%;height:auto;aspect-ratio:var(--ar);object-fit:cover;background:#e9e2d4}
@@ -414,8 +416,8 @@ function sprite(r, g, b) {
 const SPR = { gold: sprite(255, 205, 120), white: sprite(205, 225, 255), red: sprite(255, 70, 95), pink: sprite(255, 140, 175), green: sprite(90, 230, 150), blue: sprite(120, 180, 255) };
 
 function resize() {
-  const d = Math.min(devicePixelRatio || 1, 2);
   W = innerWidth; H = innerHeight;
+  const d = Math.min(devicePixelRatio || 1, W < 700 ? 1.5 : 2); // phones: soft glow and snow don't need full resolution
   for (const c of [bg, fx]) { c.width = W * d; c.height = H * d; }
   bx.setTransform(d, 0, 0, d, 0, 0); fxx.setTransform(d, 0, 0, d, 0, 0);
   const ns = Math.min(260, W * H / 4500 | 0);
@@ -497,6 +499,7 @@ function scatter(x, y) {
 let last = performance.now(), T = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  if (SKY.hidden) { requestAnimationFrame(frame); return; }
   bx.clearRect(0, 0, W, H);
   for (const s of SKY.stars) {
     const a = .35 + .65 * (.5 + .5 * Math.sin(T * s.sp + s.ph));
@@ -627,12 +630,13 @@ const centerOf = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(
 /* tilt the card toward the pointer */
 const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
 function tiltLoop(now) {
+  requestAnimationFrame(tiltLoop);
+  if (document.body.classList.contains("fin") || letter.classList.contains("show")) return; // card hidden: no work
   tilt.x += (tilt.tx - tilt.x) * .06; tilt.y += (tilt.ty - tilt.y) * .06;
   const sway = reduce ? 0 : Math.sin(now / 1700) * 1.6;
   const k = ST.size === "open" ? .55 : 1;
   book.style.transform = `rotateX(${(-tilt.y * 7 * k).toFixed(2)}deg) rotateY(${(tilt.x * 12 * k + sway).toFixed(2)}deg)`;
-  book.style.setProperty("--mx", (50 + tilt.x * 45).toFixed(1) + "%");
-  requestAnimationFrame(tiltLoop);
+  if (ST.size !== "open") book.style.setProperty("--mx", (50 + tilt.x * 45).toFixed(1) + "%"); // the foil shine is only on the cover
 }
 addEventListener("pointermove", e => {
   SKY.wind = Math.max(-2, Math.min(2, SKY.wind + (e.movementX || 0) * .003));
@@ -657,9 +661,9 @@ async function openEnvelope() {
   await wait(1350);
   stage.classList.add("away", "free"); $("#title").classList.add("gone");
   ST.size = "card"; fit();
-  await wait(1100);
+  await wait(900);
   book.classList.add("drawn"); $("#spiral").style.strokeDashoffset = 0;
-  await wait(1400); ST.s = "card"; hint("tap the card to open it");
+  ST.s = "card"; hint("tap the card to open it");
 }
 
 /* 2. the card */
@@ -668,9 +672,9 @@ async function openCard() {
   stage.classList.add("open"); book.style.transformOrigin = "0 50%";
   ST.size = "open"; fit(); chime(1);
   $(".front").style.pointerEvents = "none";
-  await wait(1500);
+  await wait(1000);
   $(".pr").classList.add("popped"); [0, 2, 4].forEach((n, i) => setTimeout(() => chime(n), i * 140));
-  await wait(1000); ST.s = "open"; hint("tap the little tree, then open the letter");
+  await wait(500); ST.s = "open"; hint("tap the little tree, then open the letter");
 }
 let treeLit = false;
 async function lightTree() {
@@ -745,6 +749,7 @@ $("#more").addEventListener("click", () => { closeLetter(); if (ST.s !== "sky") 
 /* 4. the stars */
 async function finale() {
   ST.s = "fin"; document.body.classList.add("fin"); hint("");
+  document.querySelectorAll("#grid img, #pin img").forEach(i => i.decode?.().catch(() => { })); // album photos ready before she gets there
   try { await document.fonts.load('60px "Pinyon Script"'); } catch (e) { }
   await wait(1000); gather(); morph("text1");
   await wait(5600); morph("name"); chime(2);
@@ -765,14 +770,15 @@ $("#reread").addEventListener("click", openLetter);
 /* 5. the album */
 const tapes = ["rgba(232,199,126,.75)", "rgba(255,170,190,.7)", "rgba(170,210,255,.65)", "rgba(200,240,210,.65)"];
 $("#grid").innerHTML = CARD.photos.map(([f, w, h, c], i) =>
-  `<button class="pol" data-i="${i}" style="--r:${(((i * 37) % 9) - 4) * .9}deg;--t:${(((i * 53) % 7) - 3) * 2}deg;--d:${(.2 + i * .09).toFixed(2)}s;--ar:${w}/${h};--tape:${tapes[i % 4]}"><img src="${src(f)}" alt="${esc(c)}" width="${w}" height="${h}" loading="lazy" decoding="async"><span>${esc(c)}</span></button>`).join("");
+  `<button class="pol" data-i="${i}" style="--r:${(((i * 37) % 9) - 4) * .9}deg;--t:${(((i * 53) % 7) - 3) * 2}deg;--d:${(.04 + i * .045).toFixed(2)}s;--ar:${w}/${h};--tape:${tapes[i % 4]}"><img src="${src(f)}" alt="${esc(c)}" width="${w}" height="${h}" decoding="async"><span>${esc(c)}</span></button>`).join("");
 const album = $("#album");
 function openAlbum() {
   $("#final").classList.remove("on"); album.classList.add("on"); album.setAttribute("aria-hidden", "false"); album.scrollTop = 0;
   ST.s = "album"; [4, 2, 5, 3, 6].forEach((n, i) => setTimeout(() => chime(n), i * 180));
+  setTimeout(() => { if (ST.s === "album") SKY.hidden = true; }, 500); // the album now covers the sky: stop drawing it
 }
 $("#toAlbum").addEventListener("click", openAlbum);
-$("#toSky").addEventListener("click", () => { album.classList.remove("on"); album.setAttribute("aria-hidden", "true"); $("#final").classList.add("on"); ST.s = "sky"; });
+$("#toSky").addEventListener("click", () => { SKY.hidden = false; album.classList.remove("on"); album.setAttribute("aria-hidden", "true"); $("#final").classList.add("on"); ST.s = "sky"; });
 $("#restart").addEventListener("click", () => location.reload());
 
 const LB = [...CARD.photos, CARD.note], lb = $("#lb");
